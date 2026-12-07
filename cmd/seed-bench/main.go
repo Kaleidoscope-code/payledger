@@ -86,31 +86,31 @@ func main() {
 	offsetElapsed := time.Since(start)
 	cursorRow := offsetRows[0]
 
-	// 2. Row-value tuple cursor (warm up once)
+	// 2. Repo ListEntriesCursor (uses MySQL-verified expanded range predicate on MySQL, tuple seek on SQLite).
 	_, _ = ledgerRepo.ListEntriesCursor(context.Background(), acct.UserID, cursorRow.CreatedAt, cursorRow.ID, 20)
 	start = time.Now()
 	page, err := ledgerRepo.ListEntriesCursor(context.Background(), acct.UserID, cursorRow.CreatedAt, cursorRow.ID, 20)
 	if err != nil {
 		panic(err)
 	}
-	tupleElapsed := time.Since(start)
+	repoCursorElapsed := time.Since(start)
 
-	// 3. Expanded OR cursor predicate
-	var orRows []model.LedgerEntry
+	// 3. Raw Row-Value Tuple (created_at, id) < (?, ?) for direct comparison on MySQL 8.
+	var tupleRows []model.LedgerEntry
 	start = time.Now()
-	if err := db.Where("account_id = ? AND ((created_at < ?) OR (created_at = ? AND id < ?))",
-		acct.ID, cursorRow.CreatedAt, cursorRow.CreatedAt, cursorRow.ID).
-		Order("created_at DESC, id DESC").Limit(20).Find(&orRows).Error; err != nil {
+	if err := db.Where("account_id = ? AND (created_at, id) < (?, ?)",
+		acct.ID, cursorRow.CreatedAt, cursorRow.ID).
+		Order("created_at DESC, id DESC").Limit(20).Find(&tupleRows).Error; err != nil {
 		panic(err)
 	}
-	orElapsed := time.Since(start)
+	tupleElapsed := time.Since(start)
 
 	fmt.Printf("\n=== Pagination Benchmark (%s, total=%d rows, depth=%d) ===\n", *driver, *rows, deepOffset)
 	fmt.Printf("OFFSET %d LIMIT 20           : %v (rows=%d)\n", deepOffset, offsetElapsed, len(offsetRows))
-	fmt.Printf("Cursor Tuple (ts,id) < (?,?) : %v (rows=%d, has_more=%v)\n", tupleElapsed, len(page.Items), page.HasMore)
-	fmt.Printf("Cursor Expanded OR           : %v (rows=%d)\n", orElapsed, len(orRows))
-	if tupleElapsed > 0 {
-		fmt.Printf("Tuple vs OFFSET Speedup      : %.2fx\n", float64(offsetElapsed)/float64(tupleElapsed))
+	fmt.Printf("Raw Tuple (ts,id) < (?,?)    : %v (rows=%d)\n", tupleElapsed, len(tupleRows))
+	fmt.Printf("Repo ListEntriesCursor       : %v (rows=%d, has_more=%v)\n", repoCursorElapsed, len(page.Items), page.HasMore)
+	if repoCursorElapsed > 0 {
+		fmt.Printf("Repo Cursor vs OFFSET Speedup: %.2fx\n", float64(offsetElapsed)/float64(repoCursorElapsed))
 	}
 
 	if *driver == "mysql" {
