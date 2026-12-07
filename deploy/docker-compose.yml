@@ -1,0 +1,102 @@
+networks:
+  internal:
+    driver: bridge
+
+services:
+  mysql:
+    image: mysql:8.0
+    networks: [internal]
+    environment:
+      MYSQL_ROOT_PASSWORD: root1234
+      MYSQL_DATABASE: payledger
+    volumes:
+      - ../migrations/001_init.sql:/docker-entrypoint-initdb.d/001_init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot1234"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  redis:
+    image: redis:7-alpine
+    networks: [internal]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  kafka:
+    image: apache/kafka:3.8.0
+    networks: [internal]
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+
+  # ledger-rpc stays strictly on the internal network (no host port exposure) and enforces service token auth.
+  ledger-rpc:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    networks: [internal]
+    entrypoint: ["/app/ledger-rpc"]
+    expose:
+      - "9090"
+    environment:
+      PAYLEDGER_DB_DRIVER: mysql
+      PAYLEDGER_DB_DSN: "root:root1234@tcp(mysql:3306)/payledger?charset=utf8mb4&parseTime=True&loc=Local"
+      PAYLEDGER_GRPC_LISTEN_ADDR: ":9090"
+      PAYLEDGER_GRPC_INTERNAL_TOKEN: "payledger-internal-rpc-secret"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  mock-paygw:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    networks: [internal]
+    entrypoint: ["/app/mock-paygw"]
+    environment:
+      MOCK_CALLBACK_URL: "http://order-api:8080/api/v1/callbacks/payment"
+      MOCK_CALLBACK_SECRET: "payledger-dev-callback-hmac-secret"
+    ports:
+      - "8089:8089"
+
+  order-api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    networks: [internal]
+    entrypoint: ["/app/order-api"]
+    environment:
+      PAYLEDGER_APP_HTTP_ADDR: ":8080"
+      PAYLEDGER_DB_DRIVER: mysql
+      PAYLEDGER_DB_DSN: "root:root1234@tcp(mysql:3306)/payledger?charset=utf8mb4&parseTime=True&loc=Local"
+      PAYLEDGER_REDIS_ADDR: "redis:6379"
+      PAYLEDGER_GRPC_TARGET_ADDR: "ledger-rpc:9090"
+      PAYLEDGER_GRPC_INTERNAL_TOKEN: "payledger-internal-rpc-secret"
+      PAYLEDGER_KAFKA_ENABLED: "true"
+      PAYLEDGER_KAFKA_BROKERS: "kafka:9092"
+      PAYLEDGER_GATEWAY_BASE_URL: "http://mock-paygw:8089"
+      PAYLEDGER_AUTH_SIGNUP_BONUS_CENTS: "10000"
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      ledger-rpc:
+        condition: service_started
+      kafka:
+        condition: service_started
