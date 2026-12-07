@@ -83,11 +83,12 @@ func TestRealMySQLAndRedisFullFlow(t *testing.T) {
 		con mq.Consumer
 	)
 	kafkaBrokers := os.Getenv("PAYLEDGER_TEST_KAFKA_BROKERS")
-	topic := fmt.Sprintf("payledger.realtest.%d", time.Now().UnixNano())
+	nowNano := time.Now().UnixNano()
+	topic := fmt.Sprintf("payledger.realtest.%d", nowNano)
 	if kafkaBrokers != "" {
 		brokers := strings.Split(kafkaBrokers, ",")
 		pub = mq.NewKafkaPublisher(brokers)
-		con = mq.NewKafkaConsumer(brokers, topic, "payledger-realtest-grp", log, benefitCons.SaveDeadLetter)
+		con = mq.NewKafkaConsumer(brokers, topic, fmt.Sprintf("payledger-realtest-grp-%d", nowNano), log, benefitCons.SaveDeadLetter)
 	} else {
 		bus := mq.NewInMemoryBus(128, benefitCons.SaveDeadLetter)
 		pub, con = bus, bus

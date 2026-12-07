@@ -108,7 +108,7 @@ type Order struct {
 type LedgerEntry struct {
 	ID             int64           `gorm:"primaryKey;autoIncrement;index:idx_acct_created_id,priority:3" json:"id"`
 	AccountID      int64           `gorm:"not null;index:idx_acct_created_id,priority:1" json:"account_id"`
-	UserID         int64           `gorm:"not null;index" json:"user_id"`
+	UserID         int64           `gorm:"not null;index:idx_ledger_user_id" json:"user_id"`
 	BizOrderNo     string          `gorm:"size:64;not null;uniqueIndex:uk_biz_entry,priority:1" json:"biz_order_no"`
 	EntryType      LedgerEntryType `gorm:"size:16;not null;uniqueIndex:uk_biz_entry,priority:2" json:"entry_type"`
 	DeltaAvailable int64           `gorm:"not null" json:"delta_available"`

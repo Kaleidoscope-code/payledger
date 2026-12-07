@@ -36,7 +36,8 @@ flowchart LR
 3. **Snowflake 趋势递增 ID、批量对账与试算平衡审计**
    - 订单号与事件 ID 使用 64 位 Snowflake 趋势递增 ID（含时钟回拨保护），避免无序 UUID 导致 InnoDB 索引页分裂。
    - 批量对账接口（`POST /api/v1/admin/reconcile-batch`）核对渠道结算单并自动补单；试算平衡审计接口（`GET /api/v1/admin/audit/trial-balance/:user_id`）数学校验 `账户余额 == 流水累计变动 == 在途冻结总和`。
-4. **Kafka 分区连续确认 + 退款权益撤销（含乱序墓碑）**
+4. **Kafka 分区连续确认 + 冷启动 Topic 就绪保障 + 退款权益撤销（含乱序墓碑）**
+   - 启动消费者前通过 `EnsureTopic` 显式建 3 分区并等待 Leader 就绪，且开启 `WatchPartitionChanges`，彻底消除 `kafka-go` 冷启动 0 分区死等竞态。
    - 消费者失败时在同分区内对同一条消息原地退避重试，耗尽后落盘 `failed_consumer_events` 再提交位点，绝不跳过失败消息。
    - 权益消费者同时处理 `order.paid` 与 `order.refunded`；若 `order.refunded` 早于 `order.paid` 乱序到达，写入 `REVOKED` 墓碑防止晚到支付事件错误激活权益。
 5. **真实 MySQL 8.4 `EXPLAIN ANALYZE` 实证调优**
@@ -53,16 +54,18 @@ GOWORK=off go vet ./... && make build
 # 2. CI / 无外部依赖全量竞态测试（bufconn gRPC + miniredis + SQLite）
 GOWORK=off go test -race -count=1 -coverpkg=./internal/...,./pkg/... ./...
 
-# 3. 真实 MySQL 8.4 + 真实 Redis (+ 可选真实 Kafka) 集成竞态测试
+# 3. 真实 MySQL 8.4 + 真实 Redis + 真实 Apache Kafka 4.0 KRaft 集成竞态测试
 GOWORK=off PAYLEDGER_TEST_MYSQL_DSN="root:<PASS>@tcp(127.0.0.1:3306)/payledger_test?charset=utf8mb4&parseTime=True&loc=Local" \
   PAYLEDGER_TEST_REDIS_ADDR="127.0.0.1:6379" \
+  PAYLEDGER_TEST_KAFKA_BROKERS="127.0.0.1:9092" \
   go test -race -v -count=1 -run TestRealMySQLAndRedisFullFlow ./internal/service
 
 # 4. 真实 MySQL 8.4 10 万条流水深分页与 EXPLAIN ANALYZE 基准
 ./bin/seed-bench -driver=mysql -dsn="root:<PASS>@tcp(127.0.0.1:3306)/payledger_test?charset=utf8mb4&parseTime=True&loc=Local" -rows=100000
 ```
 
-- **真实 MySQL 8.4.10 InnoDB + 真实 Redis 实测**：`TestRealMySQLAndRedisFullFlow` 全量 `-race` 通过（覆盖 30 并发 InnoDB 防超扣、同账户兄弟冻结并发扣款 vs 关单、真实 Redis Lua 限流与分布式锁、退款权益撤销与试算平衡）。
+- **真实 MySQL 8.4.10 InnoDB + 真实 Redis 7 + 真实 Apache Kafka 4.0.0 KRaft 实测**：`TestRealMySQLAndRedisFullFlow` 全量 `-race` 通过（`2.51s`，覆盖 30 并发 InnoDB 防超扣、同账户兄弟冻结并发扣款 vs 关单、真实 Redis Lua 限流与分布式锁、真实 Kafka 4.0 Outbox 投递与退款权益撤销、试算平衡 100% 守恒）。
+- **Docker Compose 全栈冷启动联调实测**（6 容器：MySQL 8.4 + Redis 7 + Apache Kafka 4.0.0 KRaft + 内网 `ledger-rpc` + `order-api` + `mock-paygw`）：注册 → 下单 gRPC 冻结 → 5 并发 HMAC 回调 → 真实 Kafka 4.0 发放权益（`ACTIVE`） → 退款经 Kafka 4.0 撤销权益（`REVOKED`） → 试算平衡 `balanced=true`，消费组 `payledger-benefit-consumer` 3 分区全部接管且 `LAG = 0`。
 - **真实 MySQL 8.4.10 10 万行深度 99,500 分页实测**：
 
 | 查询方式 | 端到端耗时 | MySQL `EXPLAIN ANALYZE` 实测 | 相对 `OFFSET` |

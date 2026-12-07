@@ -62,18 +62,30 @@ func OpenDB(cfg config.DBConfig) (*gorm.DB, error) {
 	return db, nil
 }
 
-func AutoMigrate(db *gorm.DB) error {
+func AutoMigrateLedger(db *gorm.DB) error {
 	return db.AutoMigrate(
-		&model.User{},
 		&model.Account{},
 		&model.LedgerHold{},
-		&model.Order{},
 		&model.LedgerEntry{},
+	)
+}
+
+func AutoMigrateOrder(db *gorm.DB) error {
+	return db.AutoMigrate(
+		&model.User{},
+		&model.Order{},
 		&model.OutboxEvent{},
 		&model.UserBenefit{},
 		&model.FailedConsumerEvent{},
 		&model.ReconciliationDiscrepancy{},
 	)
+}
+
+func AutoMigrate(db *gorm.DB) error {
+	if err := AutoMigrateLedger(db); err != nil {
+		return err
+	}
+	return AutoMigrateOrder(db)
 }
 
 func isUniqueConstraintErr(err error) bool {

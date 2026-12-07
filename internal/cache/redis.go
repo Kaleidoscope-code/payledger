@@ -81,6 +81,17 @@ func (c *AccountCache) GetOrLoad(
 	}
 
 	res, err, shared := c.sf.Do(key, func() (any, error) {
+		if reVal, rErr := c.rdb.Get(ctx, key).Result(); rErr == nil {
+			c.cacheHits.Add(1)
+			if reVal == nullSentinel {
+				return nil, errcode.ErrNotFound.WithMessage("account not found")
+			}
+			var summary AccountSummary
+			if uErr := json.Unmarshal([]byte(reVal), &summary); uErr == nil {
+				return &summary, nil
+			}
+		}
+
 		c.dbLoaderCalls.Add(1)
 		summary, loadErr := loader(ctx)
 		if loadErr != nil {

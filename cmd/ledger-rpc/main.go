@@ -29,7 +29,7 @@ func main() {
 		log.Error("failed to open db", "err", err)
 		os.Exit(1)
 	}
-	if err := repo.AutoMigrate(db); err != nil {
+	if err := repo.AutoMigrateLedger(db); err != nil {
 		log.Error("failed to migrate db", "err", err)
 		os.Exit(1)
 	}
