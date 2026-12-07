@@ -1,0 +1,10 @@
+bin/
+*.exe
+*.test
+*.out
+*.prof
+*.db
+.env
+.DS_Store
+.vscode/
+coverage.html

@@ -1,0 +1,97 @@
+openapi: 3.0.3
+info:
+  title: PayLedger Order & Financial Ledger API
+  version: 2.0.0
+  description: Idempotent order orchestration, per-order hold isolation via gRPC ledger-rpc, Outbox + Kafka eventual consistency, and batch settlement reconciliation.
+servers:
+  - url: http://127.0.0.1:8080
+paths:
+  /healthz:
+    get:
+      summary: Service health probe
+      responses:
+        "200": { description: Healthy }
+  /metrics:
+    get:
+      summary: Prometheus metrics exposition
+      responses:
+        "200": { description: Prometheus text format }
+  /api/v1/auth/register:
+    post:
+      summary: Register standard user (role strictly server-assigned)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: { type: string }
+                password: { type: string }
+      responses:
+        "200": { description: Registered with JWT }
+  /api/v1/auth/login:
+    post:
+      summary: Authenticate user and issue JWT
+      responses:
+        "200": { description: Authenticated }
+  /api/v1/accounts/me:
+    get:
+      summary: Get account balance (Redis Cache-Aside + singleflight)
+      responses:
+        "200": { description: Account summary }
+  /api/v1/accounts/topup:
+    post:
+      summary: Idempotent account top-up
+      responses:
+        "200": { description: Balance credited }
+  /api/v1/accounts/ledger:
+    get:
+      summary: Cursor-paginated append-only ledger entries
+      parameters:
+        - { name: cursor_created_at_nano, in: query, schema: { type: integer } }
+        - { name: cursor_id, in: query, schema: { type: integer } }
+        - { name: limit, in: query, schema: { type: integer, default: 20 } }
+      responses:
+        "200": { description: Ledger entry page }
+  /api/v1/orders:
+    post:
+      summary: Idempotent order creation and per-order gRPC balance freeze
+      parameters:
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string } }
+      responses:
+        "201": { description: Order created and frozen }
+        "200": { description: Idempotent replay of existing order }
+        "409": { description: Insufficient balance or Idempotency-Key parameter conflict }
+  /api/v1/orders/{order_no}/refund:
+    post:
+      summary: Idempotent and crash-recoverable order refund
+      responses:
+        "200": { description: Refunded and outbox event persisted }
+  /api/v1/callbacks/payment:
+    post:
+      summary: HMAC-SHA256 signed payment gateway callback (idempotent and out-of-order safe)
+      responses:
+        "200": { description: Callback processed }
+        "401": { description: Invalid or expired HMAC signature }
+  /api/v1/benefits/me:
+    get:
+      summary: List granted or revoked membership benefits
+      responses:
+        "200": { description: Benefit list }
+  /api/v1/admin/reconcile-expired:
+    post:
+      summary: Admin trigger for expired order & stuck refund reconciliation
+      responses:
+        "200": { description: Reconciled count }
+  /api/v1/admin/reconcile-batch:
+    post:
+      summary: Admin batch settlement reconciliation against payment gateway
+      responses:
+        "200": { description: Batch reconciliation report }
+  /api/v1/admin/audit/trial-balance/{user_id}:
+    get:
+      summary: Admin trial balance audit verifying account vs ledger entries vs active holds
+      responses:
+        "200": { description: Trial balance report }

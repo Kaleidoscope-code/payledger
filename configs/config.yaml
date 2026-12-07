@@ -1,0 +1,48 @@
+app:
+  http_addr: ":8080"
+  log_level: "info"
+  log_json: true
+  enable_pprof: true
+  order_ttl: 15m
+  outbox_poll_interval: 500ms
+  expire_scan_interval: 5s
+  shutdown_grace_period: 10s
+
+db:
+  driver: "mysql"
+  dsn: "root:root1234@tcp(127.0.0.1:3306)/payledger?charset=utf8mb4&parseTime=True&loc=Local"
+  max_open_conns: 50
+  max_idle_conns: 15
+  conn_max_lifetime: 30m
+
+redis:
+  addr: "127.0.0.1:6379"
+  password: ""
+  db: 0
+  cache_ttl: 2m
+
+grpc:
+  listen_addr: ":9090"
+  target_addr: "127.0.0.1:9090"
+  default_timeout: 3s
+
+kafka:
+  enabled: true
+  brokers:
+    - "127.0.0.1:9092"
+  topic: "payledger.order.events"
+  group_id: "payledger-benefit-consumer"
+
+auth:
+  jwt_secret: "payledger-dev-jwt-secret-change-me"
+  jwt_ttl: 24h
+  callback_secret: "payledger-dev-callback-hmac-secret"
+
+gateway:
+  base_url: "http://127.0.0.1:8089"
+  timeout: 3s
+
+ratelimit:
+  enabled: true
+  requests: 60
+  window: 1m
