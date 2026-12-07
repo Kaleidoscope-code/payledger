@@ -1226,7 +1226,7 @@ const file_ledger_v1_ledger_proto_rawDesc = "" +
 	"\x0eRefundCaptured\x12\x18.ledger.v1.RefundRequest\x1a\x1b.ledger.v1.LedgerOpResponse\x12L\n" +
 	"\fGetOrderHold\x12\x1e.ledger.v1.GetOrderHoldRequest\x1a\x1c.ledger.v1.OrderHoldResponse\x12^\n" +
 	"\x11AuditTrialBalance\x12#.ledger.v1.AuditTrialBalanceRequest\x1a$.ledger.v1.AuditTrialBalanceResponse\x12^\n" +
-	"\x11ListLedgerEntries\x12#.ledger.v1.ListLedgerEntriesRequest\x1a$.ledger.v1.ListLedgerEntriesResponseB>Z<github.com/kaleidoscope/payledger/api/gen/ledger/v1;ledgerv1b\x06proto3"
+	"\x11ListLedgerEntries\x12#.ledger.v1.ListLedgerEntriesRequest\x1a$.ledger.v1.ListLedgerEntriesResponseB>Z<github.com/Kaleidoscope-code/payledger/api/gen/ledger/v1;ledgerv1b\x06proto3"
 
 var (
 	file_ledger_v1_ledger_proto_rawDescOnce sync.Once

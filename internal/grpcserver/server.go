@@ -7,10 +7,10 @@ import (
 
 	"google.golang.org/grpc"
 
-	ledgerv1 "github.com/kaleidoscope/payledger/api/gen/ledger/v1"
-	"github.com/kaleidoscope/payledger/internal/model"
-	"github.com/kaleidoscope/payledger/internal/repo"
-	"github.com/kaleidoscope/payledger/pkg/errcode"
+	ledgerv1 "github.com/Kaleidoscope-code/payledger/api/gen/ledger/v1"
+	"github.com/Kaleidoscope-code/payledger/internal/model"
+	"github.com/Kaleidoscope-code/payledger/internal/repo"
+	"github.com/Kaleidoscope-code/payledger/pkg/errcode"
 )
 
 type LedgerServer struct {

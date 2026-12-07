@@ -17,8 +17,8 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 
-	"github.com/kaleidoscope/payledger/pkg/hmacsig"
-	"github.com/kaleidoscope/payledger/pkg/logger"
+	"github.com/Kaleidoscope-code/payledger/pkg/hmacsig"
+	"github.com/Kaleidoscope-code/payledger/pkg/logger"
 )
 
 type gwRecord struct {

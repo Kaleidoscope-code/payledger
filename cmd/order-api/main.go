@@ -13,17 +13,17 @@ import (
 
 	"github.com/redis/go-redis/v9"
 
-	"github.com/kaleidoscope/payledger/internal/cache"
-	"github.com/kaleidoscope/payledger/internal/config"
-	"github.com/kaleidoscope/payledger/internal/grpcclient"
-	"github.com/kaleidoscope/payledger/internal/handler"
-	"github.com/kaleidoscope/payledger/internal/mq"
-	"github.com/kaleidoscope/payledger/internal/repo"
-	"github.com/kaleidoscope/payledger/internal/service"
-	"github.com/kaleidoscope/payledger/pkg/auth"
-	"github.com/kaleidoscope/payledger/pkg/logger"
-	"github.com/kaleidoscope/payledger/pkg/metrics"
-	"github.com/kaleidoscope/payledger/pkg/snowflake"
+	"github.com/Kaleidoscope-code/payledger/internal/cache"
+	"github.com/Kaleidoscope-code/payledger/internal/config"
+	"github.com/Kaleidoscope-code/payledger/internal/grpcclient"
+	"github.com/Kaleidoscope-code/payledger/internal/handler"
+	"github.com/Kaleidoscope-code/payledger/internal/mq"
+	"github.com/Kaleidoscope-code/payledger/internal/repo"
+	"github.com/Kaleidoscope-code/payledger/internal/service"
+	"github.com/Kaleidoscope-code/payledger/pkg/auth"
+	"github.com/Kaleidoscope-code/payledger/pkg/logger"
+	"github.com/Kaleidoscope-code/payledger/pkg/metrics"
+	"github.com/Kaleidoscope-code/payledger/pkg/snowflake"
 )
 
 func main() {

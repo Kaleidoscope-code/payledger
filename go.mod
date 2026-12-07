@@ -1,4 +1,4 @@
-module github.com/kaleidoscope/payledger
+module github.com/Kaleidoscope-code/payledger
 
 go 1.26.0
 

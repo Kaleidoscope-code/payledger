@@ -10,13 +10,13 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/kaleidoscope/payledger/internal/cache"
-	"github.com/kaleidoscope/payledger/internal/model"
-	"github.com/kaleidoscope/payledger/internal/service"
-	"github.com/kaleidoscope/payledger/pkg/auth"
-	"github.com/kaleidoscope/payledger/pkg/errcode"
-	"github.com/kaleidoscope/payledger/pkg/hmacsig"
-	"github.com/kaleidoscope/payledger/pkg/metrics"
+	"github.com/Kaleidoscope-code/payledger/internal/cache"
+	"github.com/Kaleidoscope-code/payledger/internal/model"
+	"github.com/Kaleidoscope-code/payledger/internal/service"
+	"github.com/Kaleidoscope-code/payledger/pkg/auth"
+	"github.com/Kaleidoscope-code/payledger/pkg/errcode"
+	"github.com/Kaleidoscope-code/payledger/pkg/hmacsig"
+	"github.com/Kaleidoscope-code/payledger/pkg/metrics"
 )
 
 type RouterDeps struct {

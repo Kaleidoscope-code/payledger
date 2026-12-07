@@ -8,10 +8,10 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/kaleidoscope/payledger/internal/config"
-	"github.com/kaleidoscope/payledger/internal/grpcserver"
-	"github.com/kaleidoscope/payledger/internal/repo"
-	"github.com/kaleidoscope/payledger/pkg/logger"
+	"github.com/Kaleidoscope-code/payledger/internal/config"
+	"github.com/Kaleidoscope-code/payledger/internal/grpcserver"
+	"github.com/Kaleidoscope-code/payledger/internal/repo"
+	"github.com/Kaleidoscope-code/payledger/pkg/logger"
 )
 
 func main() {

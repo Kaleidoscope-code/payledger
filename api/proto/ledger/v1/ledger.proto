@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package ledger.v1;
 
-option go_package = "github.com/kaleidoscope/payledger/api/gen/ledger/v1;ledgerv1";
+option go_package = "github.com/Kaleidoscope-code/payledger/api/gen/ledger/v1;ledgerv1";
 
 service LedgerService {
   rpc CreateAccount(CreateAccountRequest) returns (AccountResponse);

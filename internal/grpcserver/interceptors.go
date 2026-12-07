@@ -12,7 +12,7 @@ import (
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 
-	"github.com/kaleidoscope/payledger/pkg/logger"
+	"github.com/Kaleidoscope-code/payledger/pkg/logger"
 )
 
 const (

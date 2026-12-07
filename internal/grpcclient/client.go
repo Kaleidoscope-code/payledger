@@ -8,10 +8,10 @@ import (
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/metadata"
 
-	ledgerv1 "github.com/kaleidoscope/payledger/api/gen/ledger/v1"
-	"github.com/kaleidoscope/payledger/internal/grpcserver"
-	"github.com/kaleidoscope/payledger/pkg/errcode"
-	"github.com/kaleidoscope/payledger/pkg/logger"
+	ledgerv1 "github.com/Kaleidoscope-code/payledger/api/gen/ledger/v1"
+	"github.com/Kaleidoscope-code/payledger/internal/grpcserver"
+	"github.com/Kaleidoscope-code/payledger/pkg/errcode"
+	"github.com/Kaleidoscope-code/payledger/pkg/logger"
 )
 
 type LedgerClient interface {

@@ -11,7 +11,7 @@ import (
 	"github.com/redis/go-redis/v9"
 	"github.com/stretchr/testify/require"
 
-	"github.com/kaleidoscope/payledger/pkg/errcode"
+	"github.com/Kaleidoscope-code/payledger/pkg/errcode"
 )
 
 func TestAccountCacheSingleflightAndPenetration(t *testing.T) {

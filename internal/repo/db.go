@@ -11,8 +11,8 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 
-	"github.com/kaleidoscope/payledger/internal/config"
-	"github.com/kaleidoscope/payledger/internal/model"
+	"github.com/Kaleidoscope-code/payledger/internal/config"
+	"github.com/Kaleidoscope-code/payledger/internal/model"
 )
 
 func OpenDB(cfg config.DBConfig) (*gorm.DB, error) {

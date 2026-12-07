@@ -4,11 +4,11 @@ import (
 	"context"
 	"strings"
 
-	"github.com/kaleidoscope/payledger/internal/grpcclient"
-	"github.com/kaleidoscope/payledger/internal/model"
-	"github.com/kaleidoscope/payledger/internal/repo"
-	"github.com/kaleidoscope/payledger/pkg/auth"
-	"github.com/kaleidoscope/payledger/pkg/errcode"
+	"github.com/Kaleidoscope-code/payledger/internal/grpcclient"
+	"github.com/Kaleidoscope-code/payledger/internal/model"
+	"github.com/Kaleidoscope-code/payledger/internal/repo"
+	"github.com/Kaleidoscope-code/payledger/pkg/auth"
+	"github.com/Kaleidoscope-code/payledger/pkg/errcode"
 )
 
 type AuthService struct {

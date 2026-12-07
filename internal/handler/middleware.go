@@ -10,10 +10,10 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 
-	"github.com/kaleidoscope/payledger/internal/cache"
-	"github.com/kaleidoscope/payledger/pkg/auth"
-	"github.com/kaleidoscope/payledger/pkg/errcode"
-	"github.com/kaleidoscope/payledger/pkg/logger"
+	"github.com/Kaleidoscope-code/payledger/internal/cache"
+	"github.com/Kaleidoscope-code/payledger/pkg/auth"
+	"github.com/Kaleidoscope-code/payledger/pkg/errcode"
+	"github.com/Kaleidoscope-code/payledger/pkg/logger"
 )
 
 const (

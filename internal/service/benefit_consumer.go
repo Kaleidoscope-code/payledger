@@ -6,10 +6,10 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/kaleidoscope/payledger/internal/model"
-	"github.com/kaleidoscope/payledger/internal/mq"
-	"github.com/kaleidoscope/payledger/internal/repo"
-	"github.com/kaleidoscope/payledger/pkg/metrics"
+	"github.com/Kaleidoscope-code/payledger/internal/model"
+	"github.com/Kaleidoscope-code/payledger/internal/mq"
+	"github.com/Kaleidoscope-code/payledger/internal/repo"
+	"github.com/Kaleidoscope-code/payledger/pkg/metrics"
 )
 
 // BenefitConsumer idempotently processes both order.paid (grant) and order.refunded (revoke) events,

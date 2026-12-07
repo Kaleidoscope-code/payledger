@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/kaleidoscope/payledger/internal/config"
-	"github.com/kaleidoscope/payledger/internal/model"
-	"github.com/kaleidoscope/payledger/internal/repo"
+	"github.com/Kaleidoscope-code/payledger/internal/config"
+	"github.com/Kaleidoscope-code/payledger/internal/model"
+	"github.com/Kaleidoscope-code/payledger/internal/repo"
 )
 
 // seed-bench seeds N ledger rows and benchmarks:

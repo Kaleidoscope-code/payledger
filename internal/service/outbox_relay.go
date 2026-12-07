@@ -6,10 +6,10 @@ import (
 	"math"
 	"time"
 
-	"github.com/kaleidoscope/payledger/internal/cache"
-	"github.com/kaleidoscope/payledger/internal/mq"
-	"github.com/kaleidoscope/payledger/internal/repo"
-	"github.com/kaleidoscope/payledger/pkg/metrics"
+	"github.com/Kaleidoscope-code/payledger/internal/cache"
+	"github.com/Kaleidoscope-code/payledger/internal/mq"
+	"github.com/Kaleidoscope-code/payledger/internal/repo"
+	"github.com/Kaleidoscope-code/payledger/pkg/metrics"
 )
 
 const maxOutboxRetries = 5
